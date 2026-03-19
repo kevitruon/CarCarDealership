@@ -1,40 +1,28 @@
 import { useState, useEffect } from "react";
 
 function AddModel() {
-  const [model, setModel] = useState({
-    name: "",
-    picture_url: "",
-    manufacturer_id: 0,
-  });
-  const [manufacture, setManufacture] = useState([]);
+  const [model, setModel] = useState({ name: "", picture_url: "", manufacturer_id: "" });
+  const [manufacturers, setManufacturers] = useState([]);
   const [addSuccess, setAddSuccess] = useState(false);
 
   useEffect(() => {
-    async function loadManufacture() {
+    async function loadManufacturers() {
       try {
-        const response = await fetch(
-          "http://localhost:8100/api/manufacturers/"
-        );
+        const response = await fetch("http://localhost:8100/api/manufacturers/");
         if (response.ok) {
           const data = await response.json();
-
-          setManufacture(data.manufacturers);
-        } else {
-          console.error(response);
+          setManufacturers(data.manufacturers);
         }
       } catch (error) {
-        console.error("Error loading manufactures rep:", error);
+        console.error("Error loading manufacturers:", error);
       }
     }
-    loadManufacture();
+    loadManufacturers();
   }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setModel((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
+    setModel((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
@@ -42,22 +30,13 @@ function AddModel() {
     try {
       const response = await fetch("http://localhost:8100/api/models/", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(model),
       });
-
       if (response.ok) {
-        setModel({
-          name: "",
-          picture_url: "",
-          manufacturer_id: "",
-        });
+        setModel({ name: "", picture_url: "", manufacturer_id: "" });
         setAddSuccess(true);
-        setTimeout(() => {
-          setAddSuccess(false);
-        }, 3000);
+        setTimeout(() => setAddSuccess(false), 3000);
       } else {
         console.error("Error adding model");
       }
@@ -67,28 +46,25 @@ function AddModel() {
   };
 
   return (
-    <div className="container my-5">
-      <div className="card shadow">
-        <div className="card-body">
-          {addSuccess && (
-            <div
-              className="alert alert-success alert-dismissible fade show"
-              role="alert"
-            >
-              Model successfully Added!
-              <button
-                type="button"
-                className="btn-close"
-                onClick={() => setAddSuccess(false)}
-              ></button>
-            </div>
-          )}
-          <h1 className="card-title text-center">Create a vehicle model</h1>
+    <div className="container my-5 animate-in">
+      <div className="cc-form-wrapper">
+        {addSuccess && (
+          <div className="alert alert-success d-flex align-items-center gap-2 mb-3" role="alert">
+            <i className="bi bi-check-circle-fill"></i>
+            Model added successfully!
+            <button type="button" className="btn-close ms-auto" onClick={() => setAddSuccess(false)}></button>
+          </div>
+        )}
+        <div className="cc-form-card">
+          <div className="d-flex align-items-center gap-2 mb-1">
+            <i className="bi bi-collection text-success fs-4"></i>
+            <h1 className="cc-form-title">Add Vehicle Model</h1>
+          </div>
+          <div className="cc-form-divider"></div>
+
           <form onSubmit={handleSubmit}>
             <div className="mb-3">
-              <label htmlFor="name" className="form-label">
-                Model Name
-              </label>
+              <label htmlFor="name" className="form-label">Model Name</label>
               <input
                 type="text"
                 className="form-control"
@@ -96,13 +72,12 @@ function AddModel() {
                 name="name"
                 value={model.name}
                 onChange={handleChange}
+                placeholder="e.g. Camry, F-150, Civic…"
                 required
               />
             </div>
             <div className="mb-3">
-              <label htmlFor="picture_url" className="form-label">
-                Picture URL
-              </label>
+              <label htmlFor="picture_url" className="form-label">Picture URL</label>
               <input
                 type="text"
                 className="form-control"
@@ -110,40 +85,52 @@ function AddModel() {
                 name="picture_url"
                 value={model.picture_url}
                 onChange={handleChange}
+                placeholder="https://…"
                 required
               />
             </div>
-            <div className="mb-3">
-              <label htmlFor="preview" className="form-label">
-                Picture Preview
-              </label>
-              <img
-                src={model.picture_url}
-                alt="Model Preview"
-                className="img-fluid"
-                style={{ maxHeight: "200px" }}
-              />
-            </div>
-            <div className="mb-3">
-              <label htmlFor="manufacture" className="form-label">
-                Manufacture
-              </label>
+            {model.picture_url && (
+              <div className="mb-3">
+                <label className="form-label">Preview</label>
+                <div
+                  style={{
+                    border: "1.5px solid var(--cc-border)",
+                    borderRadius: "var(--cc-radius-sm)",
+                    overflow: "hidden",
+                    maxHeight: 180,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    background: "var(--cc-bg)",
+                  }}
+                >
+                  <img
+                    src={model.picture_url}
+                    alt="Model Preview"
+                    style={{ maxHeight: 180, maxWidth: "100%", objectFit: "contain" }}
+                    onError={(e) => { e.target.style.display = "none"; }}
+                  />
+                </div>
+              </div>
+            )}
+            <div className="mb-4">
+              <label htmlFor="manufacturer_id" className="form-label">Manufacturer</label>
               <select
                 value={model.manufacturer_id}
                 onChange={handleChange}
-                className="form-control"
+                className="form-select"
                 name="manufacturer_id"
+                required
               >
-                <option value="">Choose manfucature</option>
-                {manufacture.map(({ id, name }) => (
-                  <option value={id} key={id}>
-                    {name}
-                  </option>
+                <option value="">Choose a manufacturer…</option>
+                {manufacturers.map(({ id, name }) => (
+                  <option value={id} key={id}>{name}</option>
                 ))}
               </select>
             </div>
-            <button type="submit" className="btn btn-primary">
-              Create
+            <button type="submit" className="btn btn-cc-primary btn-cc-icon w-100">
+              <i className="bi bi-plus-circle"></i>
+              Add Model
             </button>
           </form>
         </div>

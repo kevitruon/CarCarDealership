@@ -1,58 +1,64 @@
 import React, { useState } from "react";
 
 function ManufacturesForm() {
-  const [formData, setFormData] = useState({
-    name: "",
-  });
+  const [formData, setFormData] = useState({ name: "" });
+  const [success, setSuccess] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    console.log(formData);
-    const manURL = "http://localhost:8100/api/manufacturers/";
-    const fetchConfig = {
+    const response = await fetch("http://localhost:8100/api/manufacturers/", {
       method: "POST",
       body: JSON.stringify(formData),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    };
-    const response = await fetch(manURL, fetchConfig);
+      headers: { "Content-Type": "application/json" },
+    });
     if (response.ok) {
-      setFormData({
-        name: "",
-      });
+      setFormData({ name: "" });
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 3000);
     } else {
       console.error("Error:", response.status, response.statusText);
     }
   };
+
   const handleFormChange = (event) => {
-    const value = event.target.value;
-    const inputName = event.target.name;
-    setFormData({
-      ...formData,
-      [inputName]: value,
-    });
+    setFormData({ ...formData, [event.target.name]: event.target.value });
   };
+
   return (
-    <div className="row">
-      <div className="offset-3 col-6">
-        <div className="shadow p-4 mt-4">
-          <h1 className="card-title text-center">Add a Manufacturer</h1>
-          <form onSubmit={handleSubmit} id="create-manufactures-form">
-            <div className="form-floating mb-3">
+    <div className="container my-5 animate-in">
+      <div className="cc-form-wrapper">
+        {success && (
+          <div className="alert alert-success d-flex align-items-center gap-2 mb-3" role="alert">
+            <i className="bi bi-check-circle-fill"></i>
+            Manufacturer added successfully!
+            <button type="button" className="btn-close ms-auto" onClick={() => setSuccess(false)}></button>
+          </div>
+        )}
+        <div className="cc-form-card">
+          <div className="d-flex align-items-center gap-2 mb-1">
+            <i className="bi bi-building text-success fs-4"></i>
+            <h1 className="cc-form-title">Add Manufacturer</h1>
+          </div>
+          <div className="cc-form-divider"></div>
+
+          <form onSubmit={handleSubmit}>
+            <div className="mb-3">
+              <label htmlFor="name" className="form-label">Manufacturer Name</label>
               <input
                 onChange={handleFormChange}
                 value={formData.name}
-                placeholder="Name"
+                placeholder="e.g. Toyota, Ford, BMW…"
                 required
                 type="text"
                 name="name"
                 id="name"
                 className="form-control"
               />
-              <label htmlFor="Name">Name</label>
             </div>
-            <button className="btn btn-primary">Create</button>
+            <button className="btn btn-cc-primary btn-cc-icon w-100">
+              <i className="bi bi-plus-circle"></i>
+              Add Manufacturer
+            </button>
           </form>
         </div>
       </div>
